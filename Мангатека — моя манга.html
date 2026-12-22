@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Мангатека — моя манга</title>
+<meta name="claude:search" content="Мангатека — личный сайт-читалка для своей манги. Кнопка «плюс» добавляет мангу и главы из картинок страниц, есть каталог, вертикальный ридер и скачивание главы в PDF, ZIP или длинной картинкой. Из обычных фото можно автоматически сделать мангу: цветной или чёрно-белый стиль с контурами, тонами и репликами. Есть фоновая музыка с регулятором громкости и загрузкой своих треков. Оформление в аниме-стиле: небо, облака и падающие лепестки сакуры, красная печать.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{--sky:linear-gradient(180deg,#ffd1e6 0%,#e6d6ff 48%,#bfe4ff 100%);--veil:rgba(250,250,250,.88);--cl:.95;--st:0;--paper:#fafafa;--ink:#111;--soft:#e8e8e6;--mute:#6b6b6b;--red:#c8102e;--card:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky:linear-gradient(180deg,#140d3a 0%,#3a1c5e 58%,#7a2f73 100%);--veil:rgba(18,18,18,.88);--cl:.22;--st:1;--paper:#121212;--ink:#f2f2f0;--soft:#2a2a2a;--mute:#9a9a9a;--card:#1b1b1b}}
+:root[data-theme="dark"]{--sky:linear-gradient(180deg,#140d3a 0%,#3a1c5e 58%,#7a2f73 100%);--veil:rgba(18,18,18,.88);--cl:.22;--st:1;--paper:#121212;--ink:#f2f2f0;--soft:#2a2a2a;--mute:#9a9a9a;--card:#1b1b1b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);background-attachment:fixed;min-height:100vh;color:var(--ink);font:400 16px/1.55 Manrope,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+header{border-bottom:3px solid var(--ink);background:var(--veil);backdrop-filter:blur(6px)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:18px;padding-bottom:18px;gap:16px}
+.logo{font:400 clamp(20px,5.5vw,34px)/1 "Rubik Mono One",Impact,sans-serif;text-decoration:none;display:flex;align-items:center;gap:12px}
+.seal{width:30px;height:30px;background:var(--red);color:#fff;display:grid;place-items:center;font:400 15px/1 "Rubik Mono One",sans-serif;transform:rotate(-6deg)}
+h1,h2{font-family:"Rubik Mono One",Impact,sans-serif;font-weight:400;line-height:1.1;margin:0}
+.hero{padding:44px 0 10px}
+.hero h1{font-size:clamp(28px,6vw,52px)}
+.hero p{max-width:34em;color:var(--mute);margin:14px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px;padding:26px 0 60px}
+.card{text-decoration:none;display:block}
+.cover{aspect-ratio:2/3;border:3px solid var(--ink);position:relative;overflow:hidden;background:var(--c);
+background-image:radial-gradient(var(--ink) 22%,transparent 24%);background-size:9px 9px;transition:transform .15s}
+.cover::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,transparent 45%,var(--c) 46%)}
+.cover b{position:absolute;right:12px;top:12px;writing-mode:vertical-rl;font:400 22px/1.1 "Rubik Mono One",sans-serif;background:var(--paper);color:var(--ink);padding:10px 6px;border:2px solid var(--ink);max-height:85%;overflow:hidden}
+.cover.has{background:var(--soft)}.cover.has::before{display:none}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card:hover .cover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink)}
+.card h2{font-size:15px;margin-top:12px;overflow-wrap:anywhere}
+.card small{color:var(--mute)}
+button.add{background:none;color:var(--ink);border:0;padding:0;text-align:left;cursor:pointer;font:inherit}
+button.add:hover{background:none;color:var(--red)}
+.plus{aspect-ratio:2/3;border:3px dashed currentColor;display:grid;place-items:center;font:400 72px/1 "Rubik Mono One",sans-serif}
+.series{display:grid;grid-template-columns:220px 1fr;gap:34px;padding:40px 0 60px}
+@media(max-width:640px){.series{grid-template-columns:1fr}.series .cover{max-width:220px}}
+.series h1{font-size:clamp(24px,5vw,40px);overflow-wrap:anywhere}
+.series p{white-space:pre-line}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.chapters{list-style:none;padding:0;margin:26px 0 0;border-top:2px solid var(--ink)}
+.chapters a{display:flex;justify-content:space-between;padding:14px 4px;border-bottom:1px solid var(--soft);text-decoration:none;font-weight:600}
+.chapters a:hover{background:var(--soft)}
+.empty{color:var(--mute);padding:14px 0}
+.back{display:inline-block;margin-top:24px;font-weight:600;color:var(--mute)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--paper);border-bottom:2px solid var(--ink);z-index:5}
+.bar .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.bar span{font-weight:800}
+button,.btn{font:600 14px Manrope,sans-serif;background:var(--ink);color:var(--paper);border:0;padding:9px 14px;cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.reader{max-width:720px;margin:0 auto;padding:20px 0 30px}
+img.pg{display:block;width:100%;height:auto;margin-bottom:12px}
+.dl{text-align:center;padding:10px 0 50px}.dl button{font-size:16px;padding:14px 26px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:20;padding:16px}
+.sheet{background:var(--paper);border:3px solid var(--ink);max-width:440px;width:100%;max-height:92vh;overflow:auto;padding:22px;box-shadow:8px 8px 0 var(--red)}
+.sheet h2{font-size:18px;margin-bottom:14px}
+.sheet label{display:block;font-weight:600;margin-bottom:12px}
+.sheet input:not([type=file]),.sheet textarea{display:block;width:100%;font:400 16px Manrope,sans-serif;padding:9px;border:2px solid var(--ink);background:var(--card);color:var(--ink);margin-top:4px}
+.sheet input[type=file]{display:block;margin-top:6px;max-width:100%}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--ink);padding:12px 14px;margin-bottom:10px}
+.opt b{display:block;font-size:16px}.opt span{font-weight:400;color:var(--mute)}
+.opt:hover{background:var(--ink);color:var(--paper)}.opt:hover span{color:var(--paper)}
+.opt:disabled{opacity:.5;cursor:wait}
+.sheet label.chk{display:flex;gap:10px;align-items:flex-start}
+.sheet select{display:block;width:100%;font:400 16px Manrope,sans-serif;padding:9px;border:2px solid var(--ink);background:var(--card);color:var(--ink);margin-top:4px}.sheet label.chk input{width:auto;margin-top:5px}
+.ghost{background:transparent;color:var(--ink);text-decoration:underline;padding:6px 10px}
+.ghost:hover{background:transparent;color:var(--red)}
+.st{min-height:1.5em;font-size:14px;color:var(--mute);margin:6px 0}
+.foot{background:var(--veil);border-top:3px solid var(--ink);padding:22px 0;color:var(--mute);font-size:14px}
+main.wrap{background:var(--veil);backdrop-filter:blur(6px);margin-top:18px;margin-bottom:18px;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--red);min-height:60vh}
+@media(max-width:1040px){main.wrap{margin-left:12px;margin-right:12px}}
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.sky::before{content:"";position:absolute;right:8%;top:7%;width:min(34vw,250px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fffdf0 0 30%,rgba(255,238,190,.75) 31% 46%,transparent 70%)}
+.sky::after{content:"";position:absolute;inset:0;opacity:var(--cl);background:radial-gradient(ellipse 42% 14% at 18% 94%,rgba(255,255,255,.9),transparent 72%),radial-gradient(ellipse 50% 16% at 76% 98%,rgba(255,255,255,.85),transparent 72%),radial-gradient(ellipse 30% 8% at 50% 16%,rgba(255,255,255,.65),transparent 72%),radial-gradient(ellipse 24% 6% at 12% 38%,rgba(255,255,255,.55),transparent 72%)}
+.stars{position:absolute;inset:0;opacity:var(--st);background-image:radial-gradient(1.5px 1.5px at 12% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 60%,#fff,transparent),radial-gradient(2px 2px at 55% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 12%,#fff,transparent),radial-gradient(2px 2px at 90% 55%,#fff,transparent),radial-gradient(1.5px 1.5px at 65% 78%,#fff,transparent),radial-gradient(1.5px 1.5px at 20% 85%,#fff,transparent),radial-gradient(1.5px 1.5px at 42% 8%,#fff,transparent)}
+.petal{position:absolute;top:0;background:linear-gradient(135deg,#ffd0e2,#ff8fb8);border-radius:150% 0 150% 0;opacity:.85;animation:fall linear infinite;z-index:1}
+@keyframes fall{from{transform:translate3d(0,-10vh,0) rotate(0)}to{transform:translate3d(var(--dx,60px),112vh,0) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.petal{display:none}}
+.chips{display:flex;flex-wrap:wrap;gap:10px;padding:18px 0 0}
+.chip{text-decoration:none;font-weight:700;border:2px solid var(--ink);padding:6px 14px;background:var(--card)}
+.chip small{color:var(--mute);margin-left:4px}.chip:hover{background:var(--soft)}
+.chip.on{background:var(--ink);color:var(--paper)}.chip.on small{color:var(--paper)}
+.catsel{display:block;font-weight:600;margin:10px 0}.catsel select{font:inherit;padding:6px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+.mp{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15}
+.mp>button{width:54px;height:54px;border-radius:50%;border:3px solid var(--ink);background:var(--red);color:#fff;font-size:24px;padding:0;box-shadow:4px 4px 0 var(--ink)}
+.mp>button.on{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.mpPanel{position:absolute;right:0;bottom:66px;width:min(290px,calc(100vw - 32px));background:var(--paper);border:3px solid var(--ink);padding:14px;box-shadow:6px 6px 0 var(--red)}
+.mpPanel select{width:100%;font:inherit;padding:8px;border:2px solid var(--ink);background:var(--card);color:var(--ink);margin:8px 0}
+.mpPanel .row2{display:flex;gap:8px;align-items:center;margin:8px 0}
+.mpPanel input[type=range]{flex:1;accent-color:var(--red)}
+@media(prefers-reduced-motion:reduce){.mp>button.on{animation:none}}
+.lyr{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:14;width:min(560px,calc(100vw - 100px));text-align:center;background:var(--veil);border:3px solid var(--ink);padding:8px 14px;box-shadow:4px 4px 0 var(--red);pointer-events:none}
+.kl{font:800 20px/1.25 Manrope,sans-serif;color:var(--ink);background:linear-gradient(90deg,var(--red) 50%,var(--ink) 50%) 100% 0/200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.kl.go{animation:kar 1.5s linear forwards}
+@keyframes kar{to{background-position:0 0}}
+.nx{font-size:13px;color:var(--mute)}
+@media(max-width:480px){.lyr{width:calc(100vw - 92px);left:12px;transform:none}.kl{font-size:16px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><div class="stars"></div></div>
+<header><div class="wrap"><a class="logo" href="#home"><span class="seal">漫</span>Мангатека</a></div></header>
+<main id="app" class="wrap"></main>
+<footer class="foot"><div class="wrap">Добавленная манга сохраняется в этом браузере на этом устройстве.</div></footer>
+
+<div class="mp" id="mp">
+  <div class="mpPanel" id="mpPanel" hidden>
+    <strong>Музыка</strong>
+    <select id="mpSel" aria-label="Трек"></select>
+    <button id="mpPlay" type="button">▶ Играть</button>
+    <div class="row2"><label for="mpVol">Громкость</label><input type="range" id="mpVol" min="0" max="100" value="50"><span id="mpPct">50%</span></div>
+    <label class="catsel" hidden><input type="checkbox" id="mpJa"> Японский голос поёт текст</label>
+    <button id="mpAdd" type="button">+ Добавить свою музыку</button>
+    <input type="file" id="mpFile" accept="audio/*" hidden>
+    <button id="mpDel" type="button" class="ghost" hidden>Удалить этот трек</button>
+    <p class="st" id="mpSt" role="status">Свой трек: до 30 МБ. Треки хранятся в этом браузере.</p>
+  </div>
+  <button id="mpToggle" type="button" aria-label="Музыка" aria-expanded="false">♪</button>
+</div>
+<div class="modal" id="addmodal" hidden role="dialog" aria-modal="true" aria-labelledby="addtitle"><div class="sheet">
+  <h2 id="addtitle"></h2>
+  <div id="seriesfields">
+    <label>Название<input type="text" id="f-title" maxlength="80"></label>
+    <label>Описание<textarea id="f-about" rows="3" maxlength="400"></textarea></label>
+    <label>Категория<select id="f-cat"><option value="">Выберите категорию</option><option value="kodomo">Кодомо: для детей</option><option value="shonen">Сёнэн: для подростков-парней</option><option value="shojo">Сёдзё: для девочек</option><option value="josei">Дзёсэй: для взрослых женщин</option><option value="isekai">Исэкай: попаданцы в другой мир</option><option value="sport">Спорт</option></select></label>
+  </div>
+  <label>Страницы главы: выберите картинки или фото<input type="file" id="f-pages" accept="image/*" multiple></label>
+  <label class="chk"><input type="checkbox" id="f-manga"><span>Превратить фото в мангу<small style="display:block;font-weight:400;color:var(--mute)">Сайт сделает из каждого фото кадр с контурами и тонами и добавит единый сюжет по одежде героев и заднему фону: название, обложку, подписи и реплики. Лучше загрузить 5 фото сразу. Для этого фото показываются Claude.</small></span></label>
+  <label>Стиль манги<select id="f-style"><option value="color" selected>Цветная манга</option><option value="bw">Чёрно-белая манга</option></select></label>
+  <p class="st" id="addstatus" role="status"></p>
+  <button id="addsave" type="button">Добавить</button> <button id="addclose" type="button" class="ghost">Отмена</button>
+</div></div>
+
+<div class="modal" id="dlmodal" hidden role="dialog" aria-modal="true" aria-labelledby="dltitle"><div class="sheet">
+  <h2 id="dltitle">Как скачать главу?</h2>
+  <button class="opt" data-f="pdf"><b>PDF</b><span>Один документ, страницы по порядку. Удобно читать и печатать.</span></button>
+  <button class="opt" data-f="zip"><b>ZIP-архив</b><span>Картинки страниц отдельными файлами: 001.jpg, 002.jpg и так далее.</span></button>
+  <button class="opt" data-f="png"><b>Одна длинная картинка</b><span>Все страницы подряд в одном PNG-файле.</span></button>
+  <p class="st" id="dlstatus" role="status"></p>
+  <button id="dlclose" type="button" class="ghost">Закрыть</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+var CATS=[{id:"kodomo",n:"Кодомо"},{id:"shonen",n:"Сёнэн"},{id:"shojo",n:"Сёдзё"},{id:"josei",n:"Дзёсэй"},{id:"isekai",n:"Исэкай"},{id:"sport",n:"Спорт"}];
+var COLORS=["#f2c14e","#7fb7d9","#e58a8a","#9bc995","#c3a6e0","#f0a868"];
+var SERIES=[],DB=null,userFiles=[],app=document.getElementById("app"),URLS=new WeakMap();
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function urlOf(b){var u=URLS.get(b);if(!u){u=URL.createObjectURL(b);URLS.set(b,u)}return u}
+function find(id){return SERIES.filter(function(s){return s.id===id})[0]}
+function plural(n){var m=n%10,h=n%100;return n+(m===1&&h!==11?" глава":(m>1&&m<5&&(h<10||h>20)?" главы":" глав"))}
+
+/* хранилище: IndexedDB, если доступно, иначе только память */
+function openDB(){return new Promise(function(res){try{var r=indexedDB.open("mangateka",2);
+  r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains("series"))d.createObjectStore("series",{keyPath:"id"});if(!d.objectStoreNames.contains("music"))d.createObjectStore("music",{keyPath:"id"})};
+  r.onsuccess=function(){res(r.result)};r.onerror=function(){res(null)}}catch(e){res(null)}})}
+function loadAll(){return new Promise(function(res){if(!DB)return res([]);try{var q=DB.transaction("series").objectStore("series").getAll();
+  q.onsuccess=function(){res(q.result.sort(function(a,b){return a.created-b.created}))};q.onerror=function(){res([])}}catch(e){res([])}})}
+function save(s){if(!DB)return;try{DB.transaction("series","readwrite").objectStore("series").put(s)}catch(e){}}
+function removeS(id){SERIES=SERIES.filter(function(s){return s.id!==id});if(!DB)return;try{DB.transaction("series","readwrite").objectStore("series").delete(id)}catch(e){}}
+
+function cover(s){
+  if(s.cover) return '<div class="cover has"><img alt="" src="'+urlOf(s.cover)+'"></div>';
+  return '<div class="cover" style="--c:'+s.color+'"><b>'+esc(s.title)+'</b></div>';
+}
+function catName(id){var c=CATS.filter(function(x){return x.id===id})[0];return c?c.n+", ":""}
+function chip(id,label,n,cur){return '<a class="chip'+(id===cur?' on':'')+'" href="#'+(id==="all"?"home":"c-"+id)+'">'+label+' <small>'+n+'</small></a>'}
+function catSel(s){var o='<option value=""'+(s.cat?'':' selected')+'>Не выбрана</option>';CATS.forEach(function(c){o+='<option value="'+c.id+'"'+(s.cat===c.id?' selected':'')+'>'+c.n+'</option>'});return '<label class="catsel">Категория: <select id="s-cat">'+o+'</select></label>'}
+function home(cat){
+  cat=cat||"all";var list=cat==="all"?SERIES:SERIES.filter(function(s){return s.cat===cat});
+  var h='<section class="hero"><h1>Моя манга</h1><p>'+(SERIES.length?'Выберите категорию или серию, либо добавьте новую.':'Здесь пока пусто. Нажмите «+», чтобы добавить первую мангу.')+'</p></section><nav class="chips" aria-label="Категории">'+chip("all","Все",SERIES.length,cat);
+  CATS.forEach(function(c){h+=chip(c.id,c.n,SERIES.filter(function(s){return s.cat===c.id}).length,cat)});
+  h+='</nav><div class="grid">';
+  list.forEach(function(s){h+='<a class="card" href="#s-'+s.id+'">'+cover(s)+'<h2>'+esc(s.title)+'</h2><small>'+catName(s.cat)+plural(s.chapters.length)+'</small></a>'});
+  h+='<button class="card add" id="addbtn" type="button" aria-label="Добавить мангу"><div class="plus">+</div><h2>Добавить мангу</h2></button></div>';
+  if(cat!=="all"&&!list.length)h+='<p class="empty">В этой категории пока ничего нет.</p>';
+  app.innerHTML=h;$("addbtn").onclick=function(){openAdd("series",null,cat)};
+}
+function homeOld(){
+  var h='<section class="hero"><h1>Моя манга</h1><p>'+(SERIES.length?'Выберите серию или добавьте новую.':'Здесь пока пусто. Нажмите «+», чтобы добавить первую мангу.')+'</p></section><div class="grid">';
+  SERIES.forEach(function(s){h+='<a class="card" href="#s-'+s.id+'">'+cover(s)+'<h2>'+esc(s.title)+'</h2><small>'+plural(s.chapters.length)+'</small></a>'});
+  h+='<button class="card add" id="addbtn" type="button" aria-label="Добавить мангу"><div class="plus">+</div><h2>Добавить мангу</h2></button></div>';
+  app.innerHTML=h;$("addbtn").onclick=function(){openAdd("series")};
+}
+function series(s){
+  var h='<div class="series"><div>'+cover(s)+'</div><div><h1>'+esc(s.title)+'</h1>'+catSel(s)+(s.about?'<p>'+esc(s.about)+'</p>':'')
+   +'<div class="row"><button id="addch" type="button">+ Добавить главу</button><button id="delS" type="button" class="ghost">Удалить мангу</button></div><ul class="chapters">';
+  for(var i=s.chapters.length;i>=1;i--) h+='<li><a href="#r-'+s.id+'-'+i+'"><span>Глава '+i+'</span><span>Читать</span></a></li>';
+  h+='</ul>'+(s.chapters.length?'':'<p class="empty">Глав пока нет. Нажмите «+ Добавить главу».</p>')+'<a class="back" href="#home">Все серии</a></div></div>';
+  app.innerHTML=h;
+  $("addch").onclick=function(){openAdd("chapter",s)};
+  var sc=$("s-cat");sc.onchange=function(){s.cat=sc.value;save(s)};
+  var d=$("delS");d.onclick=function(){if(d.dataset.sure){removeS(s.id);location.hash="home"}else{d.dataset.sure=1;d.textContent="Точно удалить? Нажмите ещё раз"}};
+}
+function reader(s,n){
+  var pages=s.chapters[n-1].pages;userFiles=pages;
+  var h='<div class="bar"><div class="wrap"><a href="#s-'+s.id+'" class="btn">К главам</a><span>'+esc(s.title)+', глава '+n+'</span>'
+   +'<span>'+(n>1?'<a class="btn" href="#r-'+s.id+'-'+(n-1)+'">Назад</a> ':'')+(n<s.chapters.length?'<a class="btn" href="#r-'+s.id+'-'+(n+1)+'">Дальше</a>':'')+'</span></div></div><div class="reader">';
+  pages.forEach(function(p,i){h+='<img class="pg" alt="Страница '+(i+1)+'" src="'+urlOf(p)+'">'});
+  app.innerHTML=h+'</div><div class="dl"><button id="dlbtn" type="button">Скачать главу</button></div>';
+  setupDownload(s,n);
+}
+
+/* добавление манги и глав */
+var addCtx=null;
+function openAdd(mode,s,cat){addCtx={mode:mode,s:s};$("f-cat").value=(cat&&cat!=="all")?cat:"";$("addtitle").textContent=mode==="series"?"Новая манга":"Новая глава";
+  $("seriesfields").hidden=mode!=="series";$("f-title").value="";$("f-about").value="";$("f-pages").value="";$("f-manga").checked=false;$("addstatus").textContent="";
+  $("addmodal").hidden=false;(mode==="series"?$("f-title"):$("f-pages")).focus()}
+function closeAdd(){$("addmodal").hidden=true}
+$("addclose").onclick=closeAdd;
+$("addmodal").onclick=function(e){if(e.target===this)closeAdd()};
+$("addmodal").onkeydown=function(e){if(e.key==="Escape")closeAdd()};
+$("addsave").onclick=function(){
+  var files=Array.prototype.slice.call($("f-pages").files).sort(function(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true})}),
+      st=$("addstatus"),c=addCtx;
+  if(c.mode==="series"&&!$("f-cat").value){st.textContent="Выберите категорию.";return}
+  if(c.override){files=c.override}else if($("f-manga").checked&&files.length){runManga(files,c);return}
+  if(c.mode==="series"){
+    var t=$("f-title").value.trim()||(c.story&&c.story.title)||(c.override?"Новая манга":"");if(!t){st.textContent="Введите название манги.";return}
+    var s={id:"m"+Date.now().toString(36),created:Date.now(),title:t,about:$("f-about").value.trim()||(c.story&&c.story.about)||"",color:COLORS[SERIES.length%COLORS.length],chapters:[],cat:$("f-cat").value,cover:files[0]||null};
+    if(files.length) s.chapters.push({pages:files});
+    SERIES.push(s);save(s);closeAdd();location.hash="s-"+s.id;
+  }else{
+    if(!files.length){st.textContent="Выберите картинки страниц.";return}
+    c.s.chapters.push({pages:files});if(!c.s.cover)c.s.cover=files[0];save(c.s);closeAdd();route();
+  }
+};
+
+/* скачивание */
+function loadImg(f){return new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im)};im.onerror=rej;im.src=urlOf(f)})}
+function placeholder(i){var c=document.createElement("canvas");c.width=800;c.height=1200;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,800,1200);return c}
+function pagesAsCanvases(){
+  return Promise.all(userFiles.map(function(f){return loadImg(f).then(function(im){
+    var k=Math.min(1,1400/im.naturalWidth),c=document.createElement("canvas");
+    c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+    var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c})}));
+}
+function toBlob(c){return new Promise(function(r){c.toBlob(r,"image/jpeg",0.92)})}
+var builders={
+  pdf:function(cv,name){var J=window.jspdf.jsPDF,d=null;
+    cv.forEach(function(c,i){var o=c.width>c.height?"l":"p";
+      if(i===0) d=new J({orientation:o,unit:"px",format:[c.width,c.height],hotfixes:["px_scaling"]}); else d.addPage([c.width,c.height],o);
+      d.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",0,0,c.width,c.height)});
+    return Promise.resolve({filename:name+".pdf",data:d.output("blob")})},
+  zip:function(cv,name){var z=new JSZip();
+    return Promise.all(cv.map(toBlob)).then(function(bl){bl.forEach(function(b,i){z.file(String(i+1).padStart(3,"0")+".jpg",b)});return z.generateAsync({type:"blob"})})
+      .then(function(b){return {filename:name+".zip",data:b}})},
+  png:function(cv,name){var W=Math.max.apply(null,cv.map(function(c){return c.width})),H=0;
+    var hs=cv.map(function(c){var h=c.height*W/c.width;H+=h;return h});var k=Math.min(1,16000/H);
+    var o=document.createElement("canvas");o.width=Math.round(W*k);o.height=Math.round(H*k);var x=o.getContext("2d"),y=0;
+    cv.forEach(function(c,i){x.drawImage(c,0,y,o.width,hs[i]*k);y+=hs[i]*k});
+    return new Promise(function(r){o.toBlob(function(b){r({filename:name+".png",data:b})},"image/png")})}
+};
+function setupDownload(s,n){
+  var btn=$("dlbtn"),m=$("dlmodal"),st=$("dlstatus"),dl=null;m.hidden=true;
+  function getDl(){if(dl)return Promise.resolve(dl);if(!(window.claude&&window.claude.use))return Promise.resolve(null);return window.claude.use("downloads").then(function(d){dl=d;return d}).catch(function(){return null})}
+  function say(t){st.textContent=t}
+  btn.onclick=function(){say("");m.hidden=false;m.querySelector(".opt").focus()};
+  $("dlclose").onclick=function(){m.hidden=true};
+  m.onclick=function(e){if(e.target===m)m.hidden=true};
+  m.onkeydown=function(e){if(e.key==="Escape")m.hidden=true};
+  var opts=Array.prototype.slice.call(m.querySelectorAll(".opt"));
+  opts.forEach(function(b){b.onclick=function(){
+    opts.forEach(function(o){o.disabled=true});say("Готовлю файл…");
+    var name=s.title+" — глава "+n;
+    getDl().then(function(d){if(!d)throw {message:"скачивание недоступно в этом окне. Откройте сайт по ссылке в браузере."};return pagesAsCanvases()})
+      .then(function(cv){return builders[b.dataset.f](cv,name)}).then(function(f){return dl.save(f)})
+      .then(function(){say("Готово, файл сохранён.")})
+      .catch(function(e){say(e&&e.code==="declined"?"Скачивание отменено.":"Не получилось скачать: "+((e&&e.message)||"неизвестная ошибка"))})
+      .then(function(){opts.forEach(function(o){o.disabled=false})});
+  }});
+}
+
+/* фото → манга */
+function cropTo(im,w,h){var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d"),k=Math.max(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*k,dh=im.naturalHeight*k;x.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh);return c}
+function inkify(c,color){var w=c.width,h=c.height,x=c.getContext("2d"),d=x.getImageData(0,0,w,h),p=d.data,g=new Float32Array(w*h),i,j;
+  for(i=0,j=0;i<p.length;i+=4,j++)g[j]=(.299*p[i]+.587*p[i+1]+.114*p[i+2])/255;
+  for(var y=0;y<h;y++)for(var xx=0;xx<w;xx++){j=y*w+xx;var v=Math.min(1,Math.max(0,(g[j]-.5)*1.5+.5)),black=false;
+    if(color){}else if(v<.15)black=true;else if(v<.85){var u=(xx+y)*.7071,t=(xx-y)*.7071,dx=((u%6)+6)%6-3,dy=((t%6)+6)%6-3;black=(1-v)*1.15>Math.sqrt(dx*dx+dy*dy)/4.24}
+    if(!black&&y>0&&y<h-1&&xx>0&&xx<w-1){var gx=g[j-w+1]+2*g[j+1]+g[j+w+1]-g[j-w-1]-2*g[j-1]-g[j+w-1],gy=g[j+w-1]+2*g[j+w]+g[j+w+1]-g[j-w-1]-2*g[j-w]-g[j-w+1];if(Math.sqrt(gx*gx+gy*gy)>.8)black=true}
+    i=j*4;if(color){if(black){p[i]=p[i+1]=p[i+2]=17}else{var m=(p[i]+p[i+1]+p[i+2])/3,kk=1;if(g[j]<.4){var u2=(xx+y)*.7071,t2=(xx-y)*.7071,ex=((u2%6)+6)%6-3,ey=((t2%6)+6)%6-3;if(ex*ex+ey*ey<(.4-g[j])*45)kk=.5}for(var q=0;q<3;q++){var cc=Math.min(255,Math.max(0,m+(p[i+q]-m)*1.35));p[i+q]=Math.round(cc/255*6)/6*255*kk}}}else{p[i]=p[i+1]=p[i+2]=black?17:255}p[i+3]=255}
+  x.putImageData(d,0,0)}
+function wrapT(x,t,maxW){var ws=String(t).split(" "),ls=[],l="";ws.forEach(function(w){var n=l?l+" "+w:w;if(x.measureText(n).width>maxW&&l){ls.push(l);l=w}else l=n});if(l)ls.push(l);return ls}
+function bubble(x,text,px,py,maxW,ell){x.font="700 30px Manrope,Arial,sans-serif";var ls=wrapT(x,text,maxW-40),tw=Math.max.apply(null,ls.map(function(l){return x.measureText(l).width})),w=tw+40,h=ls.length*38+22;
+  x.fillStyle="#fff";x.strokeStyle="#111";x.lineWidth=4;x.beginPath();
+  if(ell)x.ellipse(px+w/2,py+h/2,w/2*1.18,h/2*1.35,0,0,7);else x.rect(px,py,w,h);
+  x.fill();x.stroke();
+  if(ell){x.beginPath();x.moveTo(px+w*.3,py+h*1.0);x.lineTo(px+w*.12,py+h*1.6);x.lineTo(px+w*.5,py+h*1.1);x.fill();x.stroke()}
+  x.fillStyle="#111";x.textAlign="left";x.textBaseline="top";ls.forEach(function(l,i){x.fillText(l,px+20,py+11+i*38)})}
+function sfx(x,t){x.save();x.translate(690,400);x.rotate(-.12);x.font="900 64px Manrope,Impact,sans-serif";x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";x.lineWidth=14;x.strokeStyle="#fff";x.strokeText(t,0,0);x.fillStyle="#c8102e";x.fillText(t,0,0);x.restore()}
+function describe(sam,f,i,n){return sam.json("Это кадр "+(i+1)+" из "+n+" для манги. Посмотри на одежду людей и на задний фон. Верни только JSON вида {\"caption\":\"подпись рассказчика про место и обстановку, до 60 символов\",\"speech\":\"реплика героя, подходящая его одежде и образу, до 50 символов\"}. По-русски, без имён настоящих людей. Пиши грамотным литературным русским языком: проверь орфографию, пунктуацию, падежи и согласование родов, фразы должны быть законченными и звучать естественно.",{images:f}).catch(function(){return null})}
+function mangafy(files,prog){
+  var sam=null,lim=null,out=[],story=null,firstInk=null;
+  var chain=(window.claude&&window.claude.use)?window.claude.use("sample").then(function(s){sam=s;return s&&s.limits()}).then(function(l){lim=l}).catch(function(){}):Promise.resolve();
+  chain=chain.then(function(){if(!(sam&&lim&&lim.images&&files.length>1))return;prog(0);
+    return sam.json("Это "+Math.min(files.length,lim.images.maxCount)+" фото по порядку. Придумай цельную историю для манги: единый сюжет с завязкой, развитием, кульминацией и финалом. Опирайся на одежду людей, их образ и задний фон на каждом фото: место, время, настроение. Дай героям прозвища по внешнему виду, настоящих людей не называй и не узнавай. Реплики должны продолжать друг друга. Верни только JSON: поле title (название манги, до 40 символов), поле logline (сюжет в 1-2 предложениях), поле panels (массив ровно из этого числа объектов, по одному на фото по порядку, у каждого поля caption — подпись рассказчика до 70 символов, speech — реплика героя до 60 символов, sfx — звук или эмоция из 1-2 слов заглавными, необязательно). Пиши грамотным литературным русским языком: перед ответом проверь орфографию, пунктуацию, падежи и согласование родов. Фразы должны быть законченными и естественными, не обрывай их на середине. Если текст не влезает в лимит символов, переформулируй его короче.",{images:files.slice(0,lim.images.maxCount)}).then(function(s){story=s}).catch(function(){})});
+  files.forEach(function(f,i){chain=chain.then(function(){prog(i+1);return loadImg(f)}).then(function(im){
+    var pc=cropTo(im,840,1140);inkify(pc,$("f-style").value==="color");if(i===0)firstInk=pc;
+    var tp=(story&&story.panels&&story.panels[i])?Promise.resolve(story.panels[i]):((sam&&lim&&lim.images)?describe(sam,f,i,files.length):Promise.resolve(null));
+    return tp.then(function(t){
+      var pg=document.createElement("canvas");pg.width=900;pg.height=1200;var x=pg.getContext("2d");
+      x.fillStyle="#fff";x.fillRect(0,0,900,1200);x.drawImage(pc,30,30);x.strokeStyle="#111";x.lineWidth=8;x.strokeRect(30,30,840,1140);
+      if(t&&t.caption)bubble(x,t.caption,50,50,520,false);
+      if(t&&t.speech)bubble(x,t.speech,430,880,400,true);
+      if(t&&t.sfx)sfx(x,String(t.sfx).toUpperCase());
+      return toBlob(pg)}).then(function(b){out.push(b)})})});
+  return chain.then(function(){
+    if(!(story&&story.title&&firstInk))return {pages:out,title:"",about:""};
+    var pg=document.createElement("canvas");pg.width=900;pg.height=1200;var x=pg.getContext("2d");
+    x.fillStyle="#fff";x.fillRect(0,0,900,1200);x.drawImage(firstInk,30,30);x.strokeStyle="#111";x.lineWidth=8;x.strokeRect(30,30,840,1140);
+    x.fillStyle="#fff";x.fillRect(30,780,840,390);x.strokeRect(30,780,840,390);
+    x.fillStyle="#111";x.textAlign="center";x.textBaseline="top";x.font="400 54px 'Rubik Mono One',Impact,sans-serif";
+    wrapT(x,String(story.title).toUpperCase(),780).slice(0,3).forEach(function(l,i){x.fillText(l,450,810+i*66)});
+    x.font="600 28px Manrope,Arial,sans-serif";x.fillStyle="#c8102e";
+    wrapT(x,String(story.logline||""),780).slice(0,3).forEach(function(l,i){x.fillText(l,450,1020+i*38)});
+    return toBlob(pg).then(function(b){return {pages:[b].concat(out),title:String(story.title),about:String(story.logline||"")}})})}
+function runManga(files,c){var st=$("addstatus"),b=$("addsave");b.disabled=true;
+  mangafy(files,function(i){st.textContent="Рисую страницу "+i+" из "+files.length+"…"})
+   .then(function(p){c.override=p.pages;c.story=p;b.disabled=false;b.onclick()})
+   .catch(function(){b.disabled=false;st.textContent="Не удалось обработать фото. Попробуйте другие картинки."})}
+function route(){
+  var hash=location.hash.slice(1)||"home",m,s;
+  $("addmodal").hidden=true;
+  if((m=hash.match(/^r-(.+)-(\d+)$/))&&(s=find(m[1]))&&+m[2]>=1&&+m[2]<=s.chapters.length) reader(s,+m[2]);
+  else if((m=hash.match(/^s-(.+)$/))&&(s=find(m[1]))) series(s);
+  else if((m=hash.match(/^c-([a-z]+)$/))&&CATS.some(function(c){return c.id===m[1]})) home(m[1]);
+  else home();
+  window.scrollTo(0,0);
+}
+/* музыка */
+var AC=null,master=null,timer=null,step=0,nextT=0,vol=.5,playing=false,curTrack="synth",TR=[],audio=new Audio();audio.loop=true;
+var CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],PENT=[69,72,74,76,79,81],lyT=[],NB=null,JAON=true;
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function hz(m){return 440*Math.pow(2,(m-69)/12)}
+function tone(t,f,d,v,type){var o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05)}
+var LYR=["Небо зовёт меня вдаль","Ветер несёт лепестки","Пусть даже страшно идти","Я не сверну с пути","Звёзды зажгут мою мечту","Сердце стучит быстрей","Вместе дойдём до конца","Это наша история!"];
+var CH8=[[57,60,64],[53,57,60],[48,52,55],[55,59,62],[57,60,64],[53,57,60],[55,59,62],[57,60,64]],ROOT=[45,41,48,43,45,41,43,45];
+var MEL=[[[0,76,2],[2,76,1],[3,74,1],[4,72,2],[6,76,2]],[[0,81,2],[2,79,1],[3,77,1],[4,81,2],[6,84,2]],[[0,79,2],[2,76,1],[3,79,1],[4,84,2],[6,83,1],[7,79,1]],[[0,83,2],[2,81,1],[3,79,1],[4,74,4]],[[0,76,2],[2,76,1],[3,74,1],[4,72,2],[6,76,2]],[[0,81,2],[2,79,1],[3,77,1],[4,84,2],[6,81,2]],[[0,83,2],[2,84,1],[3,86,1],[4,83,2],[6,79,2]],[[0,81,3],[3,84,1],[4,81,4]]];
+var JA=["空が呼んでいる","風に舞う桜","怖くても進む","夢は消えないよ","星が照らす道","胸が高鳴るよ","みんなで行こうよ","夢の物語"];
+var JM=[["そ","ら","が","よ","ん","で","い","る"],["か","ぜ","に","ま","う","さ","く","ら"],["こ","わ","く","て","も","す","す","む"],["ゆ","め","わ","き","え","な","い","よ"],["ほ","し","が","て","ら","す","み","ち"],["む","ね","が","た","か","な","る","よ"],["み","ん","な","で","い","こ","う","よ"],["ゆ","め","の","も","の","が","た","り"]];
+function noteAt(bar,k){var m=MEL[bar],p=m[0][1];m.forEach(function(n){if(n[0]<=k)p=n[1]});return p}
+function sing(bar,k){if(!JAON||!window.speechSynthesis||speechSynthesis.pending)return;var v=jaVoice();
+  if(!v){if(bar===0&&k===0)mpSay("На этом устройстве нет японского голоса, музыка играет без пения.");return}
+  var u=new SpeechSynthesisUtterance(JM[bar][k]);u.voice=v;u.lang=v.lang;u.pitch=Math.min(2,Math.max(.5,1.5+(noteAt(bar,k)-76)*.04));u.rate=1.5;u.volume=vol;speechSynthesis.speak(u)}
+function jaVoice(){var vs=speechSynthesis.getVoices().filter(function(v){return /^ja/i.test(v.lang)});return vs.filter(function(v){return /kyoko|nanami|haruka|ayumi|female|google/i.test(v.name)})[0]||vs[0]||null}
+function showLyric(i){return;var v=jaVoice();
+  if(!v){if(i===0)mpSay("На этом устройстве нет японского голоса, музыка играет без пения.");return}
+  var u=new SpeechSynthesisUtterance(JA[i]);u.voice=v;u.lang=v.lang;u.pitch=1.5;u.rate=.8;u.volume=vol;speechSynthesis.speak(u)}
+function tonef(t,f,d,v,type,lp){var o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type=type;o.frequency.value=f;fl.type="lowpass";fl.frequency.value=lp;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(fl);fl.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05)}
+var VW=[[800,1150,2800],[500,900,2800],[650,1700,2600],[400,2000,2600]];
+function vox(t,f,d,v,F){var o=AC.createOscillator(),g=AC.createGain(),lf=AC.createOscillator(),lg=AC.createGain();
+  o.type="sawtooth";o.frequency.value=f;lf.frequency.value=5.5;lg.gain.value=f*.012;lf.connect(lg);lg.connect(o.frequency);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.09,d*.3));g.gain.setValueAtTime(v,t+d*.7);g.gain.linearRampToValueAtTime(0,t+d);
+  [[F[0],10,1],[F[1],12,.55],[F[2],14,.3]].forEach(function(x){var b=AC.createBiquadFilter(),fg=AC.createGain();b.type="bandpass";b.frequency.value=x[0];b.Q.value=x[1];fg.gain.value=x[2];o.connect(b);b.connect(fg);fg.connect(g)});
+  g.connect(master);o.start(t);lf.start(t);o.stop(t+d+.05);lf.stop(t+d+.05)}
+function kick(t){var o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(master);o.start(t);o.stop(t+.2)}
+function noise(t,d,v,fr,type){var s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type=type;f.frequency.value=fr;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+d+.02)}
+function sched(){var E=.2;while(nextT<AC.currentTime+2.5){var bar=Math.floor(step/8)%8,k=step%8,ch=CH8[bar],t=nextT;
+  if(k===0){lyT.push(setTimeout(showLyric.bind(null,bar),Math.max(0,(t-AC.currentTime)*1000-150)));ch.forEach(function(m){tonef(t,hz(m+12),8*E,.04,"sawtooth",900)})}
+  
+  tonef(t,hz(ROOT[bar]),E*.9,.16,"sawtooth",500);
+  if(k%2===1)tone(t,hz(ch[(k>>1)%3]+24),.5,.07,"triangle");
+  if(k===0||k===3||k===4)kick(t);
+  if(k===2||k===6)noise(t,.14,.16,1800,"bandpass");
+  noise(t,.04,k%2?.06:.035,7000,"highpass");
+  MEL[bar].forEach(function(n){if(n[0]===k){tonef(t,hz(n[1]),n[2]*E*.95,.07,"triangle",3500);tone(t,hz(n[1]),n[2]*E*.95,.05,"sine")}});
+  nextT+=E;step++}}
+function schedOld(){while(nextT<AC.currentTime+.6){var bar=Math.floor(step/8)%4,k=step%8,ch=CH[bar];
+  tone(nextT,hz(ch[k%3]+12),.9,.22,"triangle");
+  if(k===0){ch.forEach(function(m){tone(nextT,hz(m),3.4,.09,"sine")});tone(nextT,hz(ch[0]-12),3.4,.16,"sine")}
+  if(k%2===0&&Math.random()<.7)tone(nextT,hz(PENT[Math.floor(Math.random()*PENT.length)]),1.2,.13,"sine");
+  nextT+=.42;step++}}
+function setGain(v){if(master){master.gain.cancelScheduledValues(AC.currentTime);master.gain.setValueAtTime(v,AC.currentTime)}}
+function stopAll(){audio.pause();lyT.forEach(clearTimeout);lyT=[];if(window.speechSynthesis)speechSynthesis.cancel();if(timer){clearInterval(timer);timer=null;if(master)master.gain.setTargetAtTime(0,AC.currentTime,.1)}}
+function mpSay(t){$("mpSt").textContent=t}
+function mpUi(){$("mpPlay").textContent=playing?"❚❚ Пауза":"▶ Играть";$("mpToggle").classList.toggle("on",playing);$("mpPct").textContent=Math.round(vol*100)+"%";$("mpDel").hidden=curTrack==="synth"}
+function startPlay(){stopAll();
+  if(curTrack==="synth"){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(!master){master=AC.createGain();master.connect(AC.destination)}
+    if(!NB){NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);var dd=NB.getChannelData(0);for(var q=0;q<dd.length;q++)dd[q]=Math.random()*2-1}
+    AC.resume();setGain(vol*.9);nextT=AC.currentTime+.1;step=0;timer=setInterval(sched,150);playing=true}
+  else{var t=TR.filter(function(x){return x.id===curTrack})[0];if(!t){curTrack="synth";buildSel();return startPlay()}
+    audio.src=urlOf(t.blob);audio.volume=vol;playing=true;
+    audio.play().catch(function(){playing=false;mpSay("Не удалось проиграть этот файл.");mpUi()})}
+  mpUi()}
+function buildSel(){var s=$("mpSel"),h='<option value="synth">Аниме-опенинг (встроенный, без голоса)</option>';
+  TR.forEach(function(t){h+='<option value="'+t.id+'">'+esc(t.name)+'</option>'});s.innerHTML=h;s.value=curTrack}
+function loadMusic(){return new Promise(function(res){if(!DB||!DB.objectStoreNames.contains("music"))return res([]);try{var q=DB.transaction("music").objectStore("music").getAll();q.onsuccess=function(){res(q.result.sort(function(a,b){return a.created-b.created}))};q.onerror=function(){res([])}}catch(e){res([])}})}
+function initPlayer(){
+  if(window.speechSynthesis)speechSynthesis.getVoices();
+  JAON=false;$("mpJa").checked=false;$("mpJa").onchange=function(){JAON=this.checked;lsSet("mg-ja",JAON?"1":"0");if(!JAON&&window.speechSynthesis)speechSynthesis.cancel()};
+  var v=parseFloat(lsGet("mg-vol"));if(v>=0&&v<=1)vol=v;
+  var sv=lsGet("mg-track");if(sv&&TR.some(function(t){return t.id===sv}))curTrack=sv;
+  $("mpVol").value=Math.round(vol*100);buildSel();mpUi();
+  $("mpToggle").onclick=function(){var p=$("mpPanel");p.hidden=!p.hidden;this.setAttribute("aria-expanded",String(!p.hidden))};
+  $("mpPlay").onclick=function(){if(playing){stopAll();playing=false;lsSet("mg-off","1");mpUi()}else{lsSet("mg-off","0");startPlay()}};
+  $("mpVol").oninput=function(){vol=this.value/100;lsSet("mg-vol",String(vol));audio.volume=vol;if(timer)setGain(vol*.9);mpUi()};
+  $("mpSel").onchange=function(){curTrack=this.value;lsSet("mg-track",curTrack);if(playing)startPlay();else mpUi()};
+  $("mpAdd").onclick=function(){$("mpFile").click()};
+  $("mpFile").onchange=function(e){var f=e.target.files[0];e.target.value="";if(!f)return;
+    if(f.size>30*1024*1024){mpSay("Файл больше 30 МБ. Выберите поменьше.");return}
+    if(f.type.indexOf("audio/")!==0&&!/\.(mp3|m4a|ogg|wav|flac|aac|opus)$/i.test(f.name)){mpSay("Это не аудиофайл.");return}
+    var t={id:"t"+Date.now().toString(36),created:Date.now(),name:f.name.replace(/\.[^.]+$/,""),blob:f};
+    TR.push(t);if(DB){try{DB.transaction("music","readwrite").objectStore("music").put(t)}catch(x){}}
+    curTrack=t.id;lsSet("mg-track",curTrack);lsSet("mg-off","0");buildSel();mpSay("Трек добавлен.");startPlay()};
+  $("mpDel").onclick=function(){var id=curTrack;if(id==="synth")return;stopAll();playing=false;TR=TR.filter(function(t){return t.id!==id});
+    if(DB){try{DB.transaction("music","readwrite").objectStore("music").delete(id)}catch(x){}}
+    curTrack="synth";lsSet("mg-track","synth");buildSel();mpUi();mpSay("Трек удалён.")};
+  audio.onerror=function(){playing=false;mpSay("Не удалось проиграть этот файл.");mpUi()};
+  document.addEventListener("pointerdown",function(e){if(playing||lsGet("mg-off")==="1"||$("mp").contains(e.target))return;startPlay()},{once:true});
+}
+(function(){var sky=document.querySelector(".sky");if(!sky||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  for(var i=0;i<18;i++){var p=document.createElement("span"),s=10+Math.random()*10;p.className="petal";
+    p.style.cssText="left:"+Math.random()*100+"%;width:"+s+"px;height:"+s+"px;animation-duration:"+(9+Math.random()*10)+"s;animation-delay:-"+Math.random()*18+"s;--dx:"+(Math.random()*160-80)+"px";sky.appendChild(p)}})();
+window.addEventListener("hashchange",route);
+openDB().then(function(d){DB=d;return loadAll()}).then(function(list){SERIES=list;route();return loadMusic()}).then(function(m){TR=m;initPlayer()});
+</script>
+</body>
+</html>
